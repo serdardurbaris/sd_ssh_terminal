@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.serdardurbaris" "\0"
-            VALUE "FileDescription", "sd_ssh_terminal" "\0"
+            VALUE "FileDescription", "SD SSH Terminal & File Browser" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "sd_ssh_terminal" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.serdardurbaris. All rights reserved." "\0"
             VALUE "OriginalFilename", "sd_ssh_terminal.exe" "\0"
-            VALUE "ProductName", "sd_ssh_terminal" "\0"
+            VALUE "ProductName", "SD SSH Terminal & File Browser" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

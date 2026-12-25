@@ -34,7 +34,7 @@ class SshTerminalApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SD SSH Terminal',
+      title: 'SD SSH Terminal & File Browser',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,

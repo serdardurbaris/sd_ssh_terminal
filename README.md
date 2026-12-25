@@ -23,11 +23,11 @@ Pre-built binaries for **macOS**, **Linux**, and **Windows** are available on th
 | Platform | Package |
 | --- | --- |
 | **macOS (Apple Silicon)** | `sd_ssh_terminal-macos-arm64.dmg` / `.zip` |
-| **Linux (x64)** | `sd_ssh_terminal-linux-x64.tar.gz` |
+| **Linux (x64)** | `sd_ssh_terminal-linux-x64.deb` / `.rpm` / `.tar.gz` |
 | **Windows (x64)** | `sd_ssh_terminal-windows-x64.zip` |
 
 > **macOS note:** Since builds are not notarized yet, if macOS Gatekeeper blocks the app on first launch, run:
-> `xattr -cr /Applications/sd_ssh_terminal.app`
+> `xattr -cr "/Applications/SD SSH Terminal & File Browser.app"`
 
 ---
 
