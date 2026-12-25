@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=SD SSH Terminal & File Browser
+Comment=SSH terminal and dual-pane SFTP file browser
+Exec=sd_ssh_terminal
+Icon=com.serdardurbaris.sd_ssh_terminal
+Terminal=false
+Type=Application
+Categories=Utility;Network;System;TerminalEmulator;
+StartupWMClass=com.serdardurbaris.sd_ssh_terminal
