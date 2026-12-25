@@ -1,0 +1,125 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies and build macOS release
+        run: |
+          flutter pub get
+          flutter build macos --release
+
+      - name: Package macOS DMG and ZIP
+        run: |
+          mkdir -p dist/dmg_root
+          cp -R build/macos/Build/Products/Release/sd_ssh_terminal.app dist/dmg_root/
+          ln -s /Applications dist/dmg_root/Applications
+          hdiutil create -volname "SD SSH Terminal & File Browser" \
+            -srcfolder dist/dmg_root \
+            -ov -format UDZO \
+            dist/sd_ssh_terminal-macos-arm64.dmg
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/macos/Build/Products/Release/sd_ssh_terminal.app \
+            dist/sd_ssh_terminal-macos-arm64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-release
+          path: |
+            dist/sd_ssh_terminal-macos-arm64.dmg
+            dist/sd_ssh_terminal-macos-arm64.zip
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies and build Linux release
+        run: |
+          flutter pub get
+          flutter build linux --release
+
+      - name: Package Linux tar.gz
+        run: |
+          mkdir -p dist
+          tar -czf dist/sd_ssh_terminal-linux-x64.tar.gz \
+            -C build/linux/x64/release/bundle .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: dist/sd_ssh_terminal-linux-x64.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies and build Windows release
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" `
+            -DestinationPath "dist\sd_ssh_terminal-windows-x64.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: dist/sd_ssh_terminal-windows-x64.zip
+
+  release:
+    needs: [build-macos, build-linux, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
