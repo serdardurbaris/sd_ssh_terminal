@@ -40,7 +40,13 @@ static void my_application_activate(GApplication* application) {
     g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
     g_autofree gchar* icon_path =
         g_build_filename(exe_dir, "data", "app_icon.png", nullptr);
-    gtk_window_set_icon_from_file(window, icon_path, nullptr);
+    if (gtk_window_set_icon_from_file(window, icon_path, nullptr)) {
+      gtk_window_set_default_icon_from_file(icon_path, nullptr);
+    } else {
+      gtk_window_set_icon_name(window, APPLICATION_ID);
+    }
+  } else {
+    gtk_window_set_icon_name(window, APPLICATION_ID);
   }
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

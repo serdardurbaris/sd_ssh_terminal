@@ -28,6 +28,8 @@ Pre-built binaries for **macOS**, **Linux**, and **Windows** are available on th
 
 > **macOS note:** Since builds are not notarized yet, if macOS Gatekeeper blocks the app on first launch, run:
 > `xattr -cr "/Applications/SD SSH Terminal & File Browser.app"`
+>
+> **Linux note:** Installing the `.deb` or `.rpm` package is recommended over `.tar.gz` so the desktop entry and taskbar/launcher icon are registered automatically.
 
 ---
 

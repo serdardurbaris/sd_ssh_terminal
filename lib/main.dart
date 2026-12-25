@@ -19,6 +19,7 @@ import 'package:sd_ssh_terminal/widgets/file_pane.dart';
 import 'package:sd_ssh_terminal/widgets/hosts_sidebar.dart';
 import 'package:sd_ssh_terminal/widgets/remote_properties_dialog.dart';
 import 'package:sd_ssh_terminal/widgets/settings_dialog.dart';
+import 'package:sd_ssh_terminal/widgets/system_monitor_panel.dart';
 import 'package:sd_ssh_terminal/widgets/vault_lock_screen.dart';
 import 'package:xterm/xterm.dart';
 
@@ -38,7 +39,7 @@ class SshTerminalApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        fontFamily: '.AppleSystemUIFont',
+        fontFamily: Platform.isMacOS ? '.AppleSystemUIFont' : null,
         scaffoldBackgroundColor: Colors.transparent,
       ),
       home: const WorkspaceShell(),
@@ -74,6 +75,8 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   ServerSession? _localTerminalSession;
 
   bool _showSidebar = true;
+  bool _showMonitorPanel = true;
+  double _monitorPanelWidth = 310.0;
   bool _isDockCollapsed = false;
   double _dockHeight = 230;
   double _splitRatio = 0.5;
@@ -566,6 +569,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   void _closeSession(int index) {
     final removed = _sessions[index];
     _remoteEditService.closeSession(removed.id);
+    SystemMonitorPanel.evictSession(removed.id);
     removed.dispose();
     setState(() {
       _sessions.removeAt(index);
@@ -870,6 +874,39 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                         ],
                       ),
                     ),
+                    if (activeSession != null &&
+                        activeSession.host.protocol == SessionProtocol.ssh &&
+                        _showMonitorPanel) ...[
+                      MouseRegion(
+                        cursor: SystemMouseCursors.resizeColumn,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onHorizontalDragUpdate: (details) {
+                            setState(() {
+                              _monitorPanelWidth =
+                                  (_monitorPanelWidth - details.delta.dx)
+                                      .clamp(250.0, 480.0);
+                            });
+                          },
+                          child: Container(
+                            width: 5,
+                            color: Colors.transparent,
+                            child: Center(
+                              child: Container(
+                                width: 1,
+                                color: AppColors.borderSubtle,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SystemMonitorPanel(
+                        session: activeSession,
+                        width: _monitorPanelWidth,
+                        onClose: () =>
+                            setState(() => _showMonitorPanel = false),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -983,6 +1020,37 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               ),
             ),
             const SizedBox(width: 8),
+            Tooltip(
+              message: 'System Monitor',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(7),
+                onTap: () =>
+                    setState(() => _showMonitorPanel = !_showMonitorPanel),
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    color: _showMonitorPanel
+                        ? AppColors.accentPurple.withValues(alpha: 0.25)
+                        : Colors.white.withValues(alpha: 0.06),
+                    border: _showMonitorPanel
+                        ? Border.all(
+                            color: AppColors.accentPurple.withValues(alpha: 0.5),
+                          )
+                        : null,
+                  ),
+                  child: Icon(
+                    Icons.monitor_heart_outlined,
+                    size: 15,
+                    color: _showMonitorPanel
+                        ? AppColors.accentPurple
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
             Tooltip(
               message: 'Ayarlar',
               child: InkWell(

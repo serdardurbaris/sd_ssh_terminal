@@ -48,16 +48,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
+  CoreCpuTimes dco_decode_core_cpu_times(dynamic raw);
+
+  @protected
+  DiskMetric dco_decode_disk_metric(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<CoreCpuTimes> dco_decode_list_core_cpu_times(dynamic raw);
+
+  @protected
+  List<DiskMetric> dco_decode_list_disk_metric(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<ProcessMetric> dco_decode_list_process_metric(dynamic raw);
 
   @protected
   List<(String, String)> dco_decode_list_record_string_string(dynamic raw);
@@ -81,6 +99,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
+  ProcessMetric dco_decode_process_metric(dynamic raw);
+
+  @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
 
   @protected
@@ -94,6 +115,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemotePrincipal dco_decode_remote_principal(dynamic raw);
+
+  @protected
+  RemoteSystemMetrics dco_decode_remote_system_metrics(dynamic raw);
 
   @protected
   SshAuthConfig dco_decode_ssh_auth_config(dynamic raw);
@@ -153,16 +177,38 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  CoreCpuTimes sse_decode_core_cpu_times(SseDeserializer deserializer);
+
+  @protected
+  DiskMetric sse_decode_disk_metric(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<CoreCpuTimes> sse_decode_list_core_cpu_times(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<DiskMetric> sse_decode_list_disk_metric(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<ProcessMetric> sse_decode_list_process_metric(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<(String, String)> sse_decode_list_record_string_string(
@@ -192,6 +238,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  ProcessMetric sse_decode_process_metric(SseDeserializer deserializer);
+
+  @protected
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   );
@@ -209,6 +258,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RemotePrincipal sse_decode_remote_principal(SseDeserializer deserializer);
+
+  @protected
+  RemoteSystemMetrics sse_decode_remote_system_metrics(
+    SseDeserializer deserializer,
+  );
 
   @protected
   SshAuthConfig sse_decode_ssh_auth_config(SseDeserializer deserializer);
@@ -277,10 +331,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_core_cpu_times(CoreCpuTimes self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_disk_metric(DiskMetric self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_core_cpu_times(
+    List<CoreCpuTimes> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_disk_metric(
+    List<DiskMetric> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -288,6 +363,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_process_metric(
+    List<ProcessMetric> self,
     SseSerializer serializer,
   );
 
@@ -328,6 +409,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_process_metric(ProcessMetric self, SseSerializer serializer);
+
+  @protected
   void sse_encode_record_string_string(
     (String, String) self,
     SseSerializer serializer,
@@ -354,6 +438,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_remote_principal(
     RemotePrincipal self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_remote_system_metrics(
+    RemoteSystemMetrics self,
     SseSerializer serializer,
   );
 

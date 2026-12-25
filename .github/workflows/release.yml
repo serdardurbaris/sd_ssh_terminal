@@ -25,7 +25,7 @@ jobs:
       - name: Install dependencies and build macOS release
         run: |
           flutter pub get
-          flutter build macos --release
+          flutter build macos --release --no-tree-shake-icons
 
       - name: Package macOS DMG and ZIP
         run: |
@@ -67,7 +67,7 @@ jobs:
       - name: Install dependencies and build Linux release
         run: |
           flutter pub get
-          flutter build linux --release
+          flutter build linux --release --no-tree-shake-icons
 
       - name: Package Linux tar.gz, deb, and rpm
         run: bash linux/packaging/build_packages.sh
@@ -95,7 +95,7 @@ jobs:
       - name: Install dependencies and build Windows release
         run: |
           flutter pub get
-          flutter build windows --release
+          flutter build windows --release --no-tree-shake-icons
 
       - name: Package Windows ZIP
         shell: pwsh

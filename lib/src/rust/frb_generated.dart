@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 357055022;
+  int get rustContentHash => 930105671;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -142,6 +142,10 @@ abstract class RustLibApi extends BaseApi {
     required String sessionId,
     required String localPath,
     required String remotePath,
+  });
+
+  Future<RemoteSystemMetrics> crateApiTerminalSshFetchSystemMetrics({
+    required String sessionId,
   });
 
   Stream<TerminalEvent> crateApiTerminalStartLocalShell({
@@ -607,6 +611,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<RemoteSystemMetrics> crateApiTerminalSshFetchSystemMetrics({
+    required String sessionId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sessionId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_remote_system_metrics,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiTerminalSshFetchSystemMetricsConstMeta,
+        argValues: [sessionId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTerminalSshFetchSystemMetricsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_fetch_system_metrics",
+        argNames: ["sessionId"],
+      );
+
+  @override
   Stream<TerminalEvent> crateApiTerminalStartLocalShell({
     required LocalShellConfig config,
   }) {
@@ -621,7 +658,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 12,
+              funcId: 13,
               port: port_,
             );
           },
@@ -659,7 +696,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 13,
+              funcId: 14,
               port: port_,
             );
           },
@@ -689,7 +726,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(sessionId, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -718,7 +755,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(sessionId, serializer);
           sse_encode_u_32(cols, serializer);
           sse_encode_u_32(rows, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -748,7 +785,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(sessionId, serializer);
           sse_encode_list_prim_u_8_loose(data, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -781,7 +818,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -816,7 +853,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 19,
             port: port_,
           );
         },
@@ -846,7 +883,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 20,
             port: port_,
           );
         },
@@ -879,7 +916,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 21,
             port: port_,
           );
         },
@@ -906,7 +943,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 22,
             port: port_,
           );
         },
@@ -938,7 +975,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 23,
             port: port_,
           );
         },
@@ -968,7 +1005,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 24,
             port: port_,
           );
         },
@@ -996,7 +1033,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 25,
             port: port_,
           );
         },
@@ -1025,7 +1062,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1053,7 +1090,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1089,7 +1126,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1155,6 +1192,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CoreCpuTimes dco_decode_core_cpu_times(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return CoreCpuTimes(
+      coreId: dco_decode_String(arr[0]),
+      total: dco_decode_u_64(arr[1]),
+      idle: dco_decode_u_64(arr[2]),
+    );
+  }
+
+  @protected
+  DiskMetric dco_decode_disk_metric(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return DiskMetric(
+      mount: dco_decode_String(arr[0]),
+      totalKb: dco_decode_u_64(arr[1]),
+      usedKb: dco_decode_u_64(arr[2]),
+    );
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
   PlatformInt64 dco_decode_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
@@ -1167,6 +1236,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<CoreCpuTimes> dco_decode_list_core_cpu_times(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_core_cpu_times).toList();
+  }
+
+  @protected
+  List<DiskMetric> dco_decode_list_disk_metric(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_disk_metric).toList();
+  }
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as List<int>;
@@ -1176,6 +1257,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  List<ProcessMetric> dco_decode_list_process_metric(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_process_metric).toList();
   }
 
   @protected
@@ -1231,6 +1318,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
+  }
+
+  @protected
+  ProcessMetric dco_decode_process_metric(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ProcessMetric(
+      pid: dco_decode_u_32(arr[0]),
+      user: dco_decode_String(arr[1]),
+      cpuPercent: dco_decode_f_64(arr[2]),
+      memPercent: dco_decode_f_64(arr[3]),
+      command: dco_decode_String(arr[4]),
+    );
   }
 
   @protected
@@ -1301,6 +1403,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return RemotePrincipal(
       id: dco_decode_u_32(arr[0]),
       name: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  RemoteSystemMetrics dco_decode_remote_system_metrics(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 19)
+      throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
+    return RemoteSystemMetrics(
+      hostname: dco_decode_String(arr[0]),
+      uptimeSecs: dco_decode_u_64(arr[1]),
+      load1: dco_decode_f_64(arr[2]),
+      load5: dco_decode_f_64(arr[3]),
+      load15: dco_decode_f_64(arr[4]),
+      tasksRunning: dco_decode_u_32(arr[5]),
+      tasksTotal: dco_decode_u_32(arr[6]),
+      cpuTotal: dco_decode_u_64(arr[7]),
+      cpuIdle: dco_decode_u_64(arr[8]),
+      cores: dco_decode_list_core_cpu_times(arr[9]),
+      memTotalKb: dco_decode_u_64(arr[10]),
+      memUsedKb: dco_decode_u_64(arr[11]),
+      memCachedKb: dco_decode_u_64(arr[12]),
+      swapTotalKb: dco_decode_u_64(arr[13]),
+      swapUsedKb: dco_decode_u_64(arr[14]),
+      netRxBytes: dco_decode_u_64(arr[15]),
+      netTxBytes: dco_decode_u_64(arr[16]),
+      disks: dco_decode_list_disk_metric(arr[17]),
+      topProcesses: dco_decode_list_process_metric(arr[18]),
     );
   }
 
@@ -1458,6 +1589,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  CoreCpuTimes sse_decode_core_cpu_times(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_coreId = sse_decode_String(deserializer);
+    var var_total = sse_decode_u_64(deserializer);
+    var var_idle = sse_decode_u_64(deserializer);
+    return CoreCpuTimes(coreId: var_coreId, total: var_total, idle: var_idle);
+  }
+
+  @protected
+  DiskMetric sse_decode_disk_metric(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_mount = sse_decode_String(deserializer);
+    var var_totalKb = sse_decode_u_64(deserializer);
+    var var_usedKb = sse_decode_u_64(deserializer);
+    return DiskMetric(
+      mount: var_mount,
+      totalKb: var_totalKb,
+      usedKb: var_usedKb,
+    );
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
@@ -1476,6 +1635,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<CoreCpuTimes> sse_decode_list_core_cpu_times(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <CoreCpuTimes>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_core_cpu_times(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<DiskMetric> sse_decode_list_disk_metric(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <DiskMetric>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_disk_metric(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
@@ -1487,6 +1672,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  List<ProcessMetric> sse_decode_list_process_metric(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ProcessMetric>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_process_metric(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -1591,6 +1790,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProcessMetric sse_decode_process_metric(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_pid = sse_decode_u_32(deserializer);
+    var var_user = sse_decode_String(deserializer);
+    var var_cpuPercent = sse_decode_f_64(deserializer);
+    var var_memPercent = sse_decode_f_64(deserializer);
+    var var_command = sse_decode_String(deserializer);
+    return ProcessMetric(
+      pid: var_pid,
+      user: var_user,
+      cpuPercent: var_cpuPercent,
+      memPercent: var_memPercent,
+      command: var_command,
+    );
+  }
+
+  @protected
   (String, String) sse_decode_record_string_string(
     SseDeserializer deserializer,
   ) {
@@ -1667,6 +1883,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_id = sse_decode_u_32(deserializer);
     var var_name = sse_decode_String(deserializer);
     return RemotePrincipal(id: var_id, name: var_name);
+  }
+
+  @protected
+  RemoteSystemMetrics sse_decode_remote_system_metrics(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hostname = sse_decode_String(deserializer);
+    var var_uptimeSecs = sse_decode_u_64(deserializer);
+    var var_load1 = sse_decode_f_64(deserializer);
+    var var_load5 = sse_decode_f_64(deserializer);
+    var var_load15 = sse_decode_f_64(deserializer);
+    var var_tasksRunning = sse_decode_u_32(deserializer);
+    var var_tasksTotal = sse_decode_u_32(deserializer);
+    var var_cpuTotal = sse_decode_u_64(deserializer);
+    var var_cpuIdle = sse_decode_u_64(deserializer);
+    var var_cores = sse_decode_list_core_cpu_times(deserializer);
+    var var_memTotalKb = sse_decode_u_64(deserializer);
+    var var_memUsedKb = sse_decode_u_64(deserializer);
+    var var_memCachedKb = sse_decode_u_64(deserializer);
+    var var_swapTotalKb = sse_decode_u_64(deserializer);
+    var var_swapUsedKb = sse_decode_u_64(deserializer);
+    var var_netRxBytes = sse_decode_u_64(deserializer);
+    var var_netTxBytes = sse_decode_u_64(deserializer);
+    var var_disks = sse_decode_list_disk_metric(deserializer);
+    var var_topProcesses = sse_decode_list_process_metric(deserializer);
+    return RemoteSystemMetrics(
+      hostname: var_hostname,
+      uptimeSecs: var_uptimeSecs,
+      load1: var_load1,
+      load5: var_load5,
+      load15: var_load15,
+      tasksRunning: var_tasksRunning,
+      tasksTotal: var_tasksTotal,
+      cpuTotal: var_cpuTotal,
+      cpuIdle: var_cpuIdle,
+      cores: var_cores,
+      memTotalKb: var_memTotalKb,
+      memUsedKb: var_memUsedKb,
+      memCachedKb: var_memCachedKb,
+      swapTotalKb: var_swapTotalKb,
+      swapUsedKb: var_swapUsedKb,
+      netRxBytes: var_netRxBytes,
+      netTxBytes: var_netTxBytes,
+      disks: var_disks,
+      topProcesses: var_topProcesses,
+    );
   }
 
   @protected
@@ -1845,6 +2108,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_core_cpu_times(CoreCpuTimes self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.coreId, serializer);
+    sse_encode_u_64(self.total, serializer);
+    sse_encode_u_64(self.idle, serializer);
+  }
+
+  @protected
+  void sse_encode_disk_metric(DiskMetric self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.mount, serializer);
+    sse_encode_u_64(self.totalKb, serializer);
+    sse_encode_u_64(self.usedKb, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
+  }
+
+  @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
@@ -1856,6 +2141,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_String(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_core_cpu_times(
+    List<CoreCpuTimes> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_core_cpu_times(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_disk_metric(
+    List<DiskMetric> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_disk_metric(item, serializer);
     }
   }
 
@@ -1879,6 +2188,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_list_process_metric(
+    List<ProcessMetric> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_process_metric(item, serializer);
+    }
   }
 
   @protected
@@ -1967,6 +2288,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_process_metric(ProcessMetric self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.pid, serializer);
+    sse_encode_String(self.user, serializer);
+    sse_encode_f_64(self.cpuPercent, serializer);
+    sse_encode_f_64(self.memPercent, serializer);
+    sse_encode_String(self.command, serializer);
+  }
+
+  @protected
   void sse_encode_record_string_string(
     (String, String) self,
     SseSerializer serializer,
@@ -2027,6 +2358,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.id, serializer);
     sse_encode_String(self.name, serializer);
+  }
+
+  @protected
+  void sse_encode_remote_system_metrics(
+    RemoteSystemMetrics self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.hostname, serializer);
+    sse_encode_u_64(self.uptimeSecs, serializer);
+    sse_encode_f_64(self.load1, serializer);
+    sse_encode_f_64(self.load5, serializer);
+    sse_encode_f_64(self.load15, serializer);
+    sse_encode_u_32(self.tasksRunning, serializer);
+    sse_encode_u_32(self.tasksTotal, serializer);
+    sse_encode_u_64(self.cpuTotal, serializer);
+    sse_encode_u_64(self.cpuIdle, serializer);
+    sse_encode_list_core_cpu_times(self.cores, serializer);
+    sse_encode_u_64(self.memTotalKb, serializer);
+    sse_encode_u_64(self.memUsedKb, serializer);
+    sse_encode_u_64(self.memCachedKb, serializer);
+    sse_encode_u_64(self.swapTotalKb, serializer);
+    sse_encode_u_64(self.swapUsedKb, serializer);
+    sse_encode_u_64(self.netRxBytes, serializer);
+    sse_encode_u_64(self.netTxBytes, serializer);
+    sse_encode_list_disk_metric(self.disks, serializer);
+    sse_encode_list_process_metric(self.topProcesses, serializer);
   }
 
   @protected

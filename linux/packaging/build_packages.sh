@@ -41,12 +41,14 @@ mkdir -p \
   "${DEB_ROOT}/opt/sd-ssh-terminal" \
   "${DEB_ROOT}/usr/bin" \
   "${DEB_ROOT}/usr/share/applications" \
-  "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps"
+  "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps" \
+  "${DEB_ROOT}/usr/share/pixmaps"
 
 cp -a "${BUNDLE_DIR}/." "${DEB_ROOT}/opt/sd-ssh-terminal/"
 ln -s /opt/sd-ssh-terminal/sd_ssh_terminal "${DEB_ROOT}/usr/bin/sd_ssh_terminal"
 install -m 0644 "${DESKTOP_SRC}" "${DEB_ROOT}/usr/share/applications/com.serdardurbaris.sd_ssh_terminal.desktop"
 install -m 0644 "${ICON_SRC}" "${DEB_ROOT}/usr/share/icons/hicolor/256x256/apps/com.serdardurbaris.sd_ssh_terminal.png"
+install -m 0644 "${ICON_SRC}" "${DEB_ROOT}/usr/share/pixmaps/com.serdardurbaris.sd_ssh_terminal.png"
 
 cat > "${DEB_ROOT}/DEBIAN/control" <<EOF
 Package: sd-ssh-terminal
@@ -115,10 +117,12 @@ mkdir -p %{buildroot}/opt/sd-ssh-terminal
 mkdir -p %{buildroot}/usr/bin
 mkdir -p %{buildroot}/usr/share/applications
 mkdir -p %{buildroot}/usr/share/icons/hicolor/256x256/apps
+mkdir -p %{buildroot}/usr/share/pixmaps
 cp -a "${BUNDLE_DIR}/." %{buildroot}/opt/sd-ssh-terminal/
 ln -s /opt/sd-ssh-terminal/sd_ssh_terminal %{buildroot}/usr/bin/sd_ssh_terminal
 install -m 0644 "${DESKTOP_SRC}" %{buildroot}/usr/share/applications/com.serdardurbaris.sd_ssh_terminal.desktop
 install -m 0644 "${ICON_SRC}" %{buildroot}/usr/share/icons/hicolor/256x256/apps/com.serdardurbaris.sd_ssh_terminal.png
+install -m 0644 "${ICON_SRC}" %{buildroot}/usr/share/pixmaps/com.serdardurbaris.sd_ssh_terminal.png
 
 %post
 if command -v update-desktop-database >/dev/null 2>&1; then
@@ -141,6 +145,7 @@ fi
 /usr/bin/sd_ssh_terminal
 /usr/share/applications/com.serdardurbaris.sd_ssh_terminal.desktop
 /usr/share/icons/hicolor/256x256/apps/com.serdardurbaris.sd_ssh_terminal.png
+/usr/share/pixmaps/com.serdardurbaris.sd_ssh_terminal.png
 EOF
 
 rpmbuild --define "_topdir ${RPM_TOPDIR}" -bb --target x86_64 "${RPM_TOPDIR}/SPECS/sd-ssh-terminal.spec"

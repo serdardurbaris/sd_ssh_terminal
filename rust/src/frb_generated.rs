@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 357055022;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 930105671;
 
 // Section: executor
 
@@ -495,6 +495,43 @@ fn wire__crate__api__terminal__sftp_upload_file_impl(
                             api_remote_path,
                         )
                         .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__terminal__ssh_fetch_system_metrics_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_fetch_system_metrics",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, flutter_rust_bridge::for_generated::anyhow::Error>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::terminal::ssh_fetch_system_metrics(api_session_id).await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -1117,6 +1154,41 @@ impl SseDecode for bool {
     }
 }
 
+impl SseDecode for crate::api::terminal::CoreCpuTimes {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_coreId = <String>::sse_decode(deserializer);
+        let mut var_total = <u64>::sse_decode(deserializer);
+        let mut var_idle = <u64>::sse_decode(deserializer);
+        return crate::api::terminal::CoreCpuTimes {
+            core_id: var_coreId,
+            total: var_total,
+            idle: var_idle,
+        };
+    }
+}
+
+impl SseDecode for crate::api::terminal::DiskMetric {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mount = <String>::sse_decode(deserializer);
+        let mut var_totalKb = <u64>::sse_decode(deserializer);
+        let mut var_usedKb = <u64>::sse_decode(deserializer);
+        return crate::api::terminal::DiskMetric {
+            mount: var_mount,
+            total_kb: var_totalKb,
+            used_kb: var_usedKb,
+        };
+    }
+}
+
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
+    }
+}
+
 impl SseDecode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1136,6 +1208,32 @@ impl SseDecode for Vec<String> {
     }
 }
 
+impl SseDecode for Vec<crate::api::terminal::CoreCpuTimes> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::terminal::CoreCpuTimes>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::terminal::DiskMetric> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::terminal::DiskMetric>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1143,6 +1241,20 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::terminal::ProcessMetric> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::terminal::ProcessMetric>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -1248,6 +1360,24 @@ impl SseDecode for Option<u32> {
     }
 }
 
+impl SseDecode for crate::api::terminal::ProcessMetric {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_pid = <u32>::sse_decode(deserializer);
+        let mut var_user = <String>::sse_decode(deserializer);
+        let mut var_cpuPercent = <f64>::sse_decode(deserializer);
+        let mut var_memPercent = <f64>::sse_decode(deserializer);
+        let mut var_command = <String>::sse_decode(deserializer);
+        return crate::api::terminal::ProcessMetric {
+            pid: var_pid,
+            user: var_user,
+            cpu_percent: var_cpuPercent,
+            mem_percent: var_memPercent,
+            command: var_command,
+        };
+    }
+}
+
 impl SseDecode for (String, String) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1328,6 +1458,53 @@ impl SseDecode for crate::api::terminal::RemotePrincipal {
         return crate::api::terminal::RemotePrincipal {
             id: var_id,
             name: var_name,
+        };
+    }
+}
+
+impl SseDecode for crate::api::terminal::RemoteSystemMetrics {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_hostname = <String>::sse_decode(deserializer);
+        let mut var_uptimeSecs = <u64>::sse_decode(deserializer);
+        let mut var_load1 = <f64>::sse_decode(deserializer);
+        let mut var_load5 = <f64>::sse_decode(deserializer);
+        let mut var_load15 = <f64>::sse_decode(deserializer);
+        let mut var_tasksRunning = <u32>::sse_decode(deserializer);
+        let mut var_tasksTotal = <u32>::sse_decode(deserializer);
+        let mut var_cpuTotal = <u64>::sse_decode(deserializer);
+        let mut var_cpuIdle = <u64>::sse_decode(deserializer);
+        let mut var_cores = <Vec<crate::api::terminal::CoreCpuTimes>>::sse_decode(deserializer);
+        let mut var_memTotalKb = <u64>::sse_decode(deserializer);
+        let mut var_memUsedKb = <u64>::sse_decode(deserializer);
+        let mut var_memCachedKb = <u64>::sse_decode(deserializer);
+        let mut var_swapTotalKb = <u64>::sse_decode(deserializer);
+        let mut var_swapUsedKb = <u64>::sse_decode(deserializer);
+        let mut var_netRxBytes = <u64>::sse_decode(deserializer);
+        let mut var_netTxBytes = <u64>::sse_decode(deserializer);
+        let mut var_disks = <Vec<crate::api::terminal::DiskMetric>>::sse_decode(deserializer);
+        let mut var_topProcesses =
+            <Vec<crate::api::terminal::ProcessMetric>>::sse_decode(deserializer);
+        return crate::api::terminal::RemoteSystemMetrics {
+            hostname: var_hostname,
+            uptime_secs: var_uptimeSecs,
+            load_1: var_load1,
+            load_5: var_load5,
+            load_15: var_load15,
+            tasks_running: var_tasksRunning,
+            tasks_total: var_tasksTotal,
+            cpu_total: var_cpuTotal,
+            cpu_idle: var_cpuIdle,
+            cores: var_cores,
+            mem_total_kb: var_memTotalKb,
+            mem_used_kb: var_memUsedKb,
+            mem_cached_kb: var_memCachedKb,
+            swap_total_kb: var_swapTotalKb,
+            swap_used_kb: var_swapUsedKb,
+            net_rx_bytes: var_netRxBytes,
+            net_tx_bytes: var_netTxBytes,
+            disks: var_disks,
+            top_processes: var_topProcesses,
         };
     }
 }
@@ -1482,28 +1659,34 @@ fn pde_ffi_dispatcher_primary_impl(
         }
         10 => wire__crate__api__terminal__sftp_upload_dir_impl(port, ptr, rust_vec_len, data_len),
         11 => wire__crate__api__terminal__sftp_upload_file_impl(port, ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__terminal__start_local_shell_impl(port, ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__terminal__start_ssh_session_impl(port, ptr, rust_vec_len, data_len),
-        17 => {
-            wire__crate__api__vault__vault_change_password_impl(port, ptr, rust_vec_len, data_len)
-        }
-        18 => wire__crate__api__vault__vault_delete_record_impl(port, ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__vault__vault_generate_recovery_key_impl(
+        12 => wire__crate__api__terminal__ssh_fetch_system_metrics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__vault__vault_list_records_impl(port, ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__vault__vault_lock_impl(port, ptr, rust_vec_len, data_len),
-        22 => {
+        13 => wire__crate__api__terminal__start_local_shell_impl(port, ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__terminal__start_ssh_session_impl(port, ptr, rust_vec_len, data_len),
+        18 => {
+            wire__crate__api__vault__vault_change_password_impl(port, ptr, rust_vec_len, data_len)
+        }
+        19 => wire__crate__api__vault__vault_delete_record_impl(port, ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__vault__vault_generate_recovery_key_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        21 => wire__crate__api__vault__vault_list_records_impl(port, ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__vault__vault_lock_impl(port, ptr, rust_vec_len, data_len),
+        23 => {
             wire__crate__api__vault__vault_recover_with_key_impl(port, ptr, rust_vec_len, data_len)
         }
-        23 => wire__crate__api__vault__vault_reset_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__vault__vault_setup_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__vault__vault_unlock_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__vault__vault_upsert_record_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__vault__vault_reset_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__vault__vault_setup_impl(port, ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__vault__vault_status_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__vault__vault_unlock_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__vault__vault_upsert_record_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1516,15 +1699,59 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        14 => wire__crate__api__terminal__terminal_close_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__terminal__terminal_resize_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__terminal__terminal_write_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__terminal__terminal_close_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__terminal__terminal_resize_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__terminal__terminal_write_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terminal::CoreCpuTimes {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.core_id.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+            self.idle.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terminal::CoreCpuTimes
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::CoreCpuTimes>
+    for crate::api::terminal::CoreCpuTimes
+{
+    fn into_into_dart(self) -> crate::api::terminal::CoreCpuTimes {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terminal::DiskMetric {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.mount.into_into_dart().into_dart(),
+            self.total_kb.into_into_dart().into_dart(),
+            self.used_kb.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terminal::DiskMetric
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::DiskMetric>
+    for crate::api::terminal::DiskMetric
+{
+    fn into_into_dart(self) -> crate::api::terminal::DiskMetric {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::terminal::LocalShellConfig {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -1550,6 +1777,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::LocalShellConfig>
     for crate::api::terminal::LocalShellConfig
 {
     fn into_into_dart(self) -> crate::api::terminal::LocalShellConfig {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terminal::ProcessMetric {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.pid.into_into_dart().into_dart(),
+            self.user.into_into_dart().into_dart(),
+            self.cpu_percent.into_into_dart().into_dart(),
+            self.mem_percent.into_into_dart().into_dart(),
+            self.command.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terminal::ProcessMetric
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::ProcessMetric>
+    for crate::api::terminal::ProcessMetric
+{
+    fn into_into_dart(self) -> crate::api::terminal::ProcessMetric {
         self
     }
 }
@@ -1647,6 +1898,44 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::RemotePrincipal>
     for crate::api::terminal::RemotePrincipal
 {
     fn into_into_dart(self) -> crate::api::terminal::RemotePrincipal {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::terminal::RemoteSystemMetrics {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.hostname.into_into_dart().into_dart(),
+            self.uptime_secs.into_into_dart().into_dart(),
+            self.load_1.into_into_dart().into_dart(),
+            self.load_5.into_into_dart().into_dart(),
+            self.load_15.into_into_dart().into_dart(),
+            self.tasks_running.into_into_dart().into_dart(),
+            self.tasks_total.into_into_dart().into_dart(),
+            self.cpu_total.into_into_dart().into_dart(),
+            self.cpu_idle.into_into_dart().into_dart(),
+            self.cores.into_into_dart().into_dart(),
+            self.mem_total_kb.into_into_dart().into_dart(),
+            self.mem_used_kb.into_into_dart().into_dart(),
+            self.mem_cached_kb.into_into_dart().into_dart(),
+            self.swap_total_kb.into_into_dart().into_dart(),
+            self.swap_used_kb.into_into_dart().into_dart(),
+            self.net_rx_bytes.into_into_dart().into_dart(),
+            self.net_tx_bytes.into_into_dart().into_dart(),
+            self.disks.into_into_dart().into_dart(),
+            self.top_processes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::terminal::RemoteSystemMetrics
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::terminal::RemoteSystemMetrics>
+    for crate::api::terminal::RemoteSystemMetrics
+{
+    fn into_into_dart(self) -> crate::api::terminal::RemoteSystemMetrics {
         self
     }
 }
@@ -1802,6 +2091,31 @@ impl SseEncode for bool {
     }
 }
 
+impl SseEncode for crate::api::terminal::CoreCpuTimes {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.core_id, serializer);
+        <u64>::sse_encode(self.total, serializer);
+        <u64>::sse_encode(self.idle, serializer);
+    }
+}
+
+impl SseEncode for crate::api::terminal::DiskMetric {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.mount, serializer);
+        <u64>::sse_encode(self.total_kb, serializer);
+        <u64>::sse_encode(self.used_kb, serializer);
+    }
+}
+
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
+    }
+}
+
 impl SseEncode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1819,12 +2133,42 @@ impl SseEncode for Vec<String> {
     }
 }
 
+impl SseEncode for Vec<crate::api::terminal::CoreCpuTimes> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::terminal::CoreCpuTimes>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::terminal::DiskMetric> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::terminal::DiskMetric>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::terminal::ProcessMetric> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::terminal::ProcessMetric>::sse_encode(item, serializer);
         }
     }
 }
@@ -1904,6 +2248,17 @@ impl SseEncode for Option<u32> {
     }
 }
 
+impl SseEncode for crate::api::terminal::ProcessMetric {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.pid, serializer);
+        <String>::sse_encode(self.user, serializer);
+        <f64>::sse_encode(self.cpu_percent, serializer);
+        <f64>::sse_encode(self.mem_percent, serializer);
+        <String>::sse_encode(self.command, serializer);
+    }
+}
+
 impl SseEncode for (String, String) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1954,6 +2309,31 @@ impl SseEncode for crate::api::terminal::RemotePrincipal {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
+    }
+}
+
+impl SseEncode for crate::api::terminal::RemoteSystemMetrics {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.hostname, serializer);
+        <u64>::sse_encode(self.uptime_secs, serializer);
+        <f64>::sse_encode(self.load_1, serializer);
+        <f64>::sse_encode(self.load_5, serializer);
+        <f64>::sse_encode(self.load_15, serializer);
+        <u32>::sse_encode(self.tasks_running, serializer);
+        <u32>::sse_encode(self.tasks_total, serializer);
+        <u64>::sse_encode(self.cpu_total, serializer);
+        <u64>::sse_encode(self.cpu_idle, serializer);
+        <Vec<crate::api::terminal::CoreCpuTimes>>::sse_encode(self.cores, serializer);
+        <u64>::sse_encode(self.mem_total_kb, serializer);
+        <u64>::sse_encode(self.mem_used_kb, serializer);
+        <u64>::sse_encode(self.mem_cached_kb, serializer);
+        <u64>::sse_encode(self.swap_total_kb, serializer);
+        <u64>::sse_encode(self.swap_used_kb, serializer);
+        <u64>::sse_encode(self.net_rx_bytes, serializer);
+        <u64>::sse_encode(self.net_tx_bytes, serializer);
+        <Vec<crate::api::terminal::DiskMetric>>::sse_encode(self.disks, serializer);
+        <Vec<crate::api::terminal::ProcessMetric>>::sse_encode(self.top_processes, serializer);
     }
 }
 

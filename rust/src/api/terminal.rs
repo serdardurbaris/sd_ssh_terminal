@@ -67,6 +67,8 @@ static RUNTIME: OnceLock<Runtime> = OnceLock::new();
 static SESSIONS: OnceLock<Mutex<HashMap<String, UnboundedSender<TerminalCommand>>>> =
     OnceLock::new();
 static SFTP_SESSIONS: OnceLock<Mutex<HashMap<String, Arc<SftpSession>>>> = OnceLock::new();
+static SSH_HANDLES: OnceLock<Mutex<HashMap<String, Arc<client::Handle<SshClientHandler>>>>> =
+    OnceLock::new();
 
 fn runtime() -> &'static Runtime {
     RUNTIME.get_or_init(|| {
@@ -121,6 +123,32 @@ fn get_sftp(session_id: &str) -> anyhow::Result<Arc<SftpSession>> {
         .ok_or_else(|| anyhow!("SFTP session not available for {session_id}"))
 }
 
+fn ssh_handles() -> &'static Mutex<HashMap<String, Arc<client::Handle<SshClientHandler>>>> {
+    SSH_HANDLES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn register_ssh_handle(session_id: &str, handle: Arc<client::Handle<SshClientHandler>>) {
+    if let Ok(mut guard) = ssh_handles().lock() {
+        guard.insert(session_id.to_string(), handle);
+    }
+}
+
+fn unregister_ssh_handle(session_id: &str) {
+    if let Ok(mut guard) = ssh_handles().lock() {
+        guard.remove(session_id);
+    }
+}
+
+fn get_ssh_handle(session_id: &str) -> anyhow::Result<Arc<client::Handle<SshClientHandler>>> {
+    let guard = ssh_handles()
+        .lock()
+        .map_err(|_| anyhow!("SSH handle lock poisoned"))?;
+    guard
+        .get(session_id)
+        .cloned()
+        .ok_or_else(|| anyhow!("SSH handle not available for {session_id}"))
+}
+
 fn expand_tilde(path: &str) -> PathBuf {
     let trimmed = path.trim();
     if trimmed == "~" || trimmed.starts_with("~/") {
@@ -170,6 +198,7 @@ pub fn start_ssh_session(
         }
         unregister_session(&session_id);
         unregister_sftp(&session_id);
+        unregister_ssh_handle(&session_id);
     });
 
     Ok(())
@@ -262,6 +291,9 @@ async fn run_ssh_session(
     if !authenticated {
         return Err(anyhow!("SSH authentication failed for {}", config.username));
     }
+
+    let session = Arc::new(session);
+    register_ssh_handle(&config.session_id, Arc::clone(&session));
 
     if let Ok(sftp_ch) = session.channel_open_session().await {
         if sftp_ch.request_subsystem(true, "sftp").await.is_ok() {
@@ -534,6 +566,7 @@ pub fn terminal_close(session_id: String) -> anyhow::Result<()> {
         }
     }
     unregister_sftp(&session_id);
+    unregister_ssh_handle(&session_id);
     Ok(())
 }
 
@@ -985,4 +1018,281 @@ pub async fn sftp_set_properties(
         })
         .await
         .map_err(|e| anyhow!("SFTP set_properties join error: {e}"))?
+}
+
+
+pub struct CoreCpuTimes {
+    pub core_id: String,
+    pub total: u64,
+    pub idle: u64,
+}
+
+pub struct ProcessMetric {
+    pub pid: u32,
+    pub user: String,
+    pub cpu_percent: f64,
+    pub mem_percent: f64,
+    pub command: String,
+}
+
+pub struct DiskMetric {
+    pub mount: String,
+    pub total_kb: u64,
+    pub used_kb: u64,
+}
+
+pub struct RemoteSystemMetrics {
+    pub hostname: String,
+    pub uptime_secs: u64,
+    pub load_1: f64,
+    pub load_5: f64,
+    pub load_15: f64,
+    pub tasks_running: u32,
+    pub tasks_total: u32,
+    pub cpu_total: u64,
+    pub cpu_idle: u64,
+    pub cores: Vec<CoreCpuTimes>,
+    pub mem_total_kb: u64,
+    pub mem_used_kb: u64,
+    pub mem_cached_kb: u64,
+    pub swap_total_kb: u64,
+    pub swap_used_kb: u64,
+    pub net_rx_bytes: u64,
+    pub net_tx_bytes: u64,
+    pub disks: Vec<DiskMetric>,
+    pub top_processes: Vec<ProcessMetric>,
+}
+
+const METRICS_CMD: &str = "sh -c 'echo ===HOST===; hostname 2>/dev/null; echo ===STAT===; cat /proc/stat 2>/dev/null; echo ===MEM===; cat /proc/meminfo 2>/dev/null; echo ===LOAD===; cat /proc/loadavg 2>/dev/null; echo ===UPTIME===; cat /proc/uptime 2>/dev/null; echo ===NET===; cat /proc/net/dev 2>/dev/null; echo ===DISK===; df -kP 2>/dev/null; echo ===PS===; ps -eo pid=,user=,pcpu=,pmem=,comm= --sort=-pcpu 2>/dev/null | head -n 15'";
+
+pub async fn ssh_fetch_system_metrics(session_id: String) -> anyhow::Result<RemoteSystemMetrics> {
+    runtime()
+        .spawn(async move {
+            let handle = get_ssh_handle(&session_id)?;
+            let output = tokio::time::timeout(Duration::from_secs(5), async {
+                let mut channel = handle.channel_open_session().await?;
+                channel.exec(true, METRICS_CMD).await?;
+                let mut stdout = Vec::new();
+                while let Some(msg) = channel.wait().await {
+                    match msg {
+                        ChannelMsg::Data { ref data } => stdout.extend_from_slice(data),
+                        ChannelMsg::Eof | ChannelMsg::Close => break,
+                        _ => {}
+                    }
+                }
+                Ok::<String, anyhow::Error>(String::from_utf8_lossy(&stdout).into_owned())
+            })
+            .await
+            .context("Timed out fetching remote system metrics")??;
+
+            Ok(parse_remote_metrics(&output))
+        })
+        .await
+        .map_err(|e| anyhow!("Metrics task join error: {e}"))?
+}
+
+fn parse_remote_metrics(raw: &str) -> RemoteSystemMetrics {
+    let mut section = "";
+    let mut hostname = String::new();
+    let mut cpu_total: u64 = 0;
+    let mut cpu_idle: u64 = 0;
+    let mut cores: Vec<CoreCpuTimes> = Vec::new();
+
+    let mut mem_total_kb: u64 = 0;
+    let mut mem_free_kb: u64 = 0;
+    let mut mem_available_kb: Option<u64> = None;
+    let mut buffers_kb: u64 = 0;
+    let mut cached_kb: u64 = 0;
+    let mut swap_total_kb: u64 = 0;
+    let mut swap_free_kb: u64 = 0;
+
+    let mut load_1: f64 = 0.0;
+    let mut load_5: f64 = 0.0;
+    let mut load_15: f64 = 0.0;
+    let mut tasks_running: u32 = 0;
+    let mut tasks_total: u32 = 0;
+    let mut uptime_secs: u64 = 0;
+
+    let mut net_rx_bytes: u64 = 0;
+    let mut net_tx_bytes: u64 = 0;
+    let mut disks: Vec<DiskMetric> = Vec::new();
+    let mut seen_mounts = std::collections::HashSet::new();
+    let mut top_processes: Vec<ProcessMetric> = Vec::new();
+
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("===") && trimmed.ends_with("===") {
+            section = trimmed;
+            continue;
+        }
+        if trimmed.is_empty() {
+            continue;
+        }
+
+        match section {
+            "===HOST===" => {
+                if hostname.is_empty() {
+                    hostname = trimmed.to_string();
+                }
+            }
+            "===STAT===" => {
+                let mut parts = trimmed.split_whitespace();
+                let Some(label) = parts.next() else { continue };
+                if label == "cpu" || (label.starts_with("cpu") && label[3..].chars().all(|c| c.is_ascii_digit())) {
+                    let nums: Vec<u64> = parts.filter_map(|p| p.parse::<u64>().ok()).collect();
+                    if nums.len() >= 4 {
+                        let total: u64 = nums.iter().sum();
+                        let idle = nums[3] + nums.get(4).copied().unwrap_or(0);
+                        if label == "cpu" {
+                            cpu_total = total;
+                            cpu_idle = idle;
+                        } else {
+                            cores.push(CoreCpuTimes {
+                                core_id: label.to_string(),
+                                total,
+                                idle,
+                            });
+                        }
+                    }
+                }
+            }
+            "===MEM===" => {
+                if let Some((k, rest)) = trimmed.split_once(':') {
+                    let val = rest
+                        .split_whitespace()
+                        .next()
+                        .and_then(|v| v.parse::<u64>().ok())
+                        .unwrap_or(0);
+                    match k.trim() {
+                        "MemTotal" => mem_total_kb = val,
+                        "MemFree" => mem_free_kb = val,
+                        "MemAvailable" => mem_available_kb = Some(val),
+                        "Buffers" => buffers_kb = val,
+                        "Cached" => cached_kb = val,
+                        "SwapTotal" => swap_total_kb = val,
+                        "SwapFree" => swap_free_kb = val,
+                        _ => {}
+                    }
+                }
+            }
+            "===LOAD===" => {
+                let parts: Vec<&str> = trimmed.split_whitespace().collect();
+                if parts.len() >= 4 {
+                    load_1 = parts[0].parse().unwrap_or(0.0);
+                    load_5 = parts[1].parse().unwrap_or(0.0);
+                    load_15 = parts[2].parse().unwrap_or(0.0);
+                    if let Some((r, t)) = parts[3].split_once('/') {
+                        tasks_running = r.parse().unwrap_or(0);
+                        tasks_total = t.parse().unwrap_or(0);
+                    }
+                }
+            }
+            "===UPTIME===" => {
+                if let Some(first) = trimmed.split_whitespace().next() {
+                    uptime_secs = first.parse::<f64>().unwrap_or(0.0) as u64;
+                }
+            }
+            "===NET===" => {
+                if let Some((iface, rest)) = trimmed.split_once(':') {
+                    let iface_name = iface.trim();
+                    if iface_name == "lo" {
+                        continue;
+                    }
+                    let cols: Vec<u64> = rest
+                        .split_whitespace()
+                        .filter_map(|v| v.parse::<u64>().ok())
+                        .collect();
+                    if cols.len() >= 9 {
+                        net_rx_bytes = net_rx_bytes.saturating_add(cols[0]);
+                        net_tx_bytes = net_tx_bytes.saturating_add(cols[8]);
+                    }
+                }
+            }
+            "===DISK===" => {
+                if trimmed.starts_with("Filesystem") {
+                    continue;
+                }
+                let cols: Vec<&str> = trimmed.split_whitespace().collect();
+                if cols.len() >= 6 {
+                    let fs = cols[0];
+                    let mount = cols[5..].join(" ");
+                    let skip_fs = matches!(
+                        fs,
+                        "tmpfs" | "devtmpfs" | "squashfs" | "overlay" | "udev" | "efivarfs"
+                    );
+                    let skip_mount = mount.starts_with("/snap")
+                        || mount.starts_with("/run")
+                        || mount.starts_with("/dev")
+                        || mount.starts_with("/sys")
+                        || mount.starts_with("/proc")
+                        || mount == "/boot/efi";
+                    if skip_fs || skip_mount || !seen_mounts.insert(mount.clone()) {
+                        continue;
+                    }
+                    let total_kb = cols[1].parse::<u64>().unwrap_or(0);
+                    let used_kb = cols[2].parse::<u64>().unwrap_or(0);
+                    if total_kb > 0 {
+                        disks.push(DiskMetric {
+                            mount,
+                            total_kb,
+                            used_kb,
+                        });
+                    }
+                }
+            }
+            "===PS===" => {
+                let cols: Vec<&str> = trimmed.split_whitespace().collect();
+                if cols.len() >= 5 {
+                    let Ok(pid) = cols[0].parse::<u32>() else { continue };
+                    let user = cols[1].to_string();
+                    let cpu_percent = cols[2].parse::<f64>().unwrap_or(0.0);
+                    let mem_percent = cols[3].parse::<f64>().unwrap_or(0.0);
+                    let command = cols[4..].join(" ");
+                    top_processes.push(ProcessMetric {
+                        pid,
+                        user,
+                        cpu_percent,
+                        mem_percent,
+                        command,
+                    });
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let mem_cached_kb = buffers_kb.saturating_add(cached_kb);
+    let avail_kb = mem_available_kb.unwrap_or_else(|| mem_free_kb.saturating_add(mem_cached_kb));
+    let mem_used_kb = mem_total_kb.saturating_sub(avail_kb);
+    let swap_used_kb = swap_total_kb.saturating_sub(swap_free_kb);
+
+    disks.sort_by(|a, b| {
+        let a_root = a.mount == "/";
+        let b_root = b.mount == "/";
+        b_root.cmp(&a_root).then_with(|| a.mount.cmp(&b.mount))
+    });
+    disks.truncate(4);
+    top_processes.truncate(15);
+
+    RemoteSystemMetrics {
+        hostname,
+        uptime_secs,
+        load_1,
+        load_5,
+        load_15,
+        tasks_running,
+        tasks_total,
+        cpu_total,
+        cpu_idle,
+        cores,
+        mem_total_kb,
+        mem_used_kb,
+        mem_cached_kb,
+        swap_total_kb,
+        swap_used_kb,
+        net_rx_bytes,
+        net_tx_bytes,
+        disks,
+        top_processes,
+    }
 }

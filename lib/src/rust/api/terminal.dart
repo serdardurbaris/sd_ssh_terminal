@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `authenticate_keyboard_interactive`, `expand_tilde`, `format_unix_mode`, `get_sftp`, `parse_etc_entries`, `register_session`, `register_sftp`, `run_local_shell`, `run_ssh_session`, `runtime`, `sessions`, `sftp_sessions`, `unregister_session`, `unregister_sftp`
+// These functions are ignored because they are not marked as `pub`: `authenticate_keyboard_interactive`, `expand_tilde`, `format_unix_mode`, `get_sftp`, `get_ssh_handle`, `parse_etc_entries`, `parse_remote_metrics`, `register_session`, `register_sftp`, `register_ssh_handle`, `run_local_shell`, `run_ssh_session`, `runtime`, `sessions`, `sftp_sessions`, `ssh_handles`, `unregister_session`, `unregister_sftp`, `unregister_ssh_handle`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `SshClientHandler`, `TerminalCommand`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `check_server_key`, `clone`
 
@@ -134,6 +134,60 @@ Future<void> sftpSetProperties({
   recursive: recursive,
 );
 
+Future<RemoteSystemMetrics> sshFetchSystemMetrics({
+  required String sessionId,
+}) => RustLib.instance.api.crateApiTerminalSshFetchSystemMetrics(
+  sessionId: sessionId,
+);
+
+class CoreCpuTimes {
+  final String coreId;
+  final BigInt total;
+  final BigInt idle;
+
+  const CoreCpuTimes({
+    required this.coreId,
+    required this.total,
+    required this.idle,
+  });
+
+  @override
+  int get hashCode => coreId.hashCode ^ total.hashCode ^ idle.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CoreCpuTimes &&
+          runtimeType == other.runtimeType &&
+          coreId == other.coreId &&
+          total == other.total &&
+          idle == other.idle;
+}
+
+class DiskMetric {
+  final String mount;
+  final BigInt totalKb;
+  final BigInt usedKb;
+
+  const DiskMetric({
+    required this.mount,
+    required this.totalKb,
+    required this.usedKb,
+  });
+
+  @override
+  int get hashCode => mount.hashCode ^ totalKb.hashCode ^ usedKb.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DiskMetric &&
+          runtimeType == other.runtimeType &&
+          mount == other.mount &&
+          totalKb == other.totalKb &&
+          usedKb == other.usedKb;
+}
+
 class LocalShellConfig {
   final String sessionId;
   final String program;
@@ -183,6 +237,41 @@ class LocalShellConfig {
           cols == other.cols &&
           rows == other.rows &&
           startupCommand == other.startupCommand;
+}
+
+class ProcessMetric {
+  final int pid;
+  final String user;
+  final double cpuPercent;
+  final double memPercent;
+  final String command;
+
+  const ProcessMetric({
+    required this.pid,
+    required this.user,
+    required this.cpuPercent,
+    required this.memPercent,
+    required this.command,
+  });
+
+  @override
+  int get hashCode =>
+      pid.hashCode ^
+      user.hashCode ^
+      cpuPercent.hashCode ^
+      memPercent.hashCode ^
+      command.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProcessMetric &&
+          runtimeType == other.runtimeType &&
+          pid == other.pid &&
+          user == other.user &&
+          cpuPercent == other.cpuPercent &&
+          memPercent == other.memPercent &&
+          command == other.command;
 }
 
 class RemoteDirListing {
@@ -317,6 +406,97 @@ class RemotePrincipal {
           runtimeType == other.runtimeType &&
           id == other.id &&
           name == other.name;
+}
+
+class RemoteSystemMetrics {
+  final String hostname;
+  final BigInt uptimeSecs;
+  final double load1;
+  final double load5;
+  final double load15;
+  final int tasksRunning;
+  final int tasksTotal;
+  final BigInt cpuTotal;
+  final BigInt cpuIdle;
+  final List<CoreCpuTimes> cores;
+  final BigInt memTotalKb;
+  final BigInt memUsedKb;
+  final BigInt memCachedKb;
+  final BigInt swapTotalKb;
+  final BigInt swapUsedKb;
+  final BigInt netRxBytes;
+  final BigInt netTxBytes;
+  final List<DiskMetric> disks;
+  final List<ProcessMetric> topProcesses;
+
+  const RemoteSystemMetrics({
+    required this.hostname,
+    required this.uptimeSecs,
+    required this.load1,
+    required this.load5,
+    required this.load15,
+    required this.tasksRunning,
+    required this.tasksTotal,
+    required this.cpuTotal,
+    required this.cpuIdle,
+    required this.cores,
+    required this.memTotalKb,
+    required this.memUsedKb,
+    required this.memCachedKb,
+    required this.swapTotalKb,
+    required this.swapUsedKb,
+    required this.netRxBytes,
+    required this.netTxBytes,
+    required this.disks,
+    required this.topProcesses,
+  });
+
+  @override
+  int get hashCode =>
+      hostname.hashCode ^
+      uptimeSecs.hashCode ^
+      load1.hashCode ^
+      load5.hashCode ^
+      load15.hashCode ^
+      tasksRunning.hashCode ^
+      tasksTotal.hashCode ^
+      cpuTotal.hashCode ^
+      cpuIdle.hashCode ^
+      cores.hashCode ^
+      memTotalKb.hashCode ^
+      memUsedKb.hashCode ^
+      memCachedKb.hashCode ^
+      swapTotalKb.hashCode ^
+      swapUsedKb.hashCode ^
+      netRxBytes.hashCode ^
+      netTxBytes.hashCode ^
+      disks.hashCode ^
+      topProcesses.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RemoteSystemMetrics &&
+          runtimeType == other.runtimeType &&
+          hostname == other.hostname &&
+          uptimeSecs == other.uptimeSecs &&
+          load1 == other.load1 &&
+          load5 == other.load5 &&
+          load15 == other.load15 &&
+          tasksRunning == other.tasksRunning &&
+          tasksTotal == other.tasksTotal &&
+          cpuTotal == other.cpuTotal &&
+          cpuIdle == other.cpuIdle &&
+          cores == other.cores &&
+          memTotalKb == other.memTotalKb &&
+          memUsedKb == other.memUsedKb &&
+          memCachedKb == other.memCachedKb &&
+          swapTotalKb == other.swapTotalKb &&
+          swapUsedKb == other.swapUsedKb &&
+          netRxBytes == other.netRxBytes &&
+          netTxBytes == other.netTxBytes &&
+          disks == other.disks &&
+          topProcesses == other.topProcesses;
 }
 
 /// kind: 0 = Password, 1 = PrivateKey, 2 = KeyboardInteractive
