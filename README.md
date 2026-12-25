@@ -4,11 +4,30 @@
   <p>A fast, cross-platform desktop SSH2 terminal and dual-pane SFTP file browser powered by Flutter and Rust.</p>
 
   <p>
+    <a href="https://github.com/serdardurbaris/sd_ssh_terminal/releases/latest">
+      <img src="https://img.shields.io/github/v/release/serdardurbaris/sd_ssh_terminal?label=Release&color=6E56CF" alt="Latest Release" />
+    </a>
     <img src="https://img.shields.io/badge/Flutter-Desktop-02569B?logo=flutter&logoColor=white" alt="Flutter Desktop" />
     <img src="https://img.shields.io/badge/Rust-russh%20%2B%20SFTP-000000?logo=rust&logoColor=white" alt="Rust" />
     <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-6E56CF" alt="Platforms" />
+    <img src="https://img.shields.io/badge/License-MIT-34D399" alt="MIT License" />
   </p>
 </div>
+
+---
+
+## Download
+
+Pre-built binaries for **macOS**, **Linux**, and **Windows** are available on the [GitHub Releases](https://github.com/serdardurbaris/sd_ssh_terminal/releases/latest) page:
+
+| Platform | Package |
+| --- | --- |
+| **macOS (Apple Silicon)** | `sd_ssh_terminal-macos-arm64.dmg` / `.zip` |
+| **Linux (x64)** | `sd_ssh_terminal-linux-x64.tar.gz` |
+| **Windows (x64)** | `sd_ssh_terminal-windows-x64.zip` |
+
+> **macOS note:** Since builds are not notarized yet, if macOS Gatekeeper blocks the app on first launch, run:
+> `xattr -cr /Applications/sd_ssh_terminal.app`
 
 ---
 
@@ -83,3 +102,9 @@ flutter build linux --release
 flutter run -d windows
 flutter build windows --release
 ```
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
