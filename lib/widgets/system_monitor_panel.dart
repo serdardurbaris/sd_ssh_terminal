@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/models/ssh_models.dart';
 import 'package:sd_ssh_terminal/src/rust/api/terminal.dart';
 import 'package:sd_ssh_terminal/theme/app_theme.dart';
@@ -248,7 +249,7 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
           ),
           const SizedBox(width: 7),
           Text(
-            'SYSTEM MONITOR',
+            l10n('SYSTEM MONITOR', 'SİSTEM MONİTÖRÜ'),
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
@@ -258,19 +259,21 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
           ),
           const Spacer(),
           _headerIconButton(
-            tooltip: _paused ? 'Devam Et' : 'Duraklat',
+            tooltip: _paused
+                ? l10n('Resume', 'Devam Et')
+                : l10n('Pause', 'Duraklat'),
             icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
             onTap: () => setState(() => _paused = !_paused),
           ),
           const SizedBox(width: 2),
           _headerIconButton(
-            tooltip: 'Yenile',
+            tooltip: l10n('Refresh', 'Yenile'),
             icon: Icons.refresh_rounded,
             onTap: () => unawaited(_fetchMetrics()),
           ),
           const SizedBox(width: 2),
           _headerIconButton(
-            tooltip: 'Paneli Kapat',
+            tooltip: l10n('Close Panel', 'Paneli Kapat'),
             icon: Icons.close_rounded,
             onTap: widget.onClose,
           ),
@@ -315,7 +318,10 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
               ),
               const SizedBox(height: 10),
               Text(
-                'Sistem metrikleri alınıyor...',
+                l10n(
+                  'Fetching system metrics...',
+                  'Sistem metrikleri alınıyor...',
+                ),
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ] else ...[
@@ -326,7 +332,7 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Metrik alınamadı',
+                l10n('Failed to fetch metrics', 'Metrik alınamadı'),
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -345,7 +351,10 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
               TextButton.icon(
                 onPressed: () => unawaited(_fetchMetrics()),
                 icon: const Icon(Icons.refresh_rounded, size: 14),
-                label: const Text('Tekrar Dene', style: TextStyle(fontSize: 12)),
+                label: Text(
+                  l10n('Retry', 'Tekrar Dene'),
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ],
@@ -876,7 +885,9 @@ class _SystemMonitorPanelState extends State<SystemMonitorPanel> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    _sortByMem ? 'Sort: MEM%' : 'Sort: CPU%',
+                    _sortByMem
+                        ? l10n('Sort: MEM%', 'Sırala: MEM%')
+                        : l10n('Sort: CPU%', 'Sırala: CPU%'),
                     style: TextStyle(
                       fontSize: 9.5,
                       color: AppColors.accentPurple,

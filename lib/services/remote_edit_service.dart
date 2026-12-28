@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/src/rust/api/terminal.dart';
 
 class EditorOption {
@@ -88,8 +89,11 @@ class RemoteEditService {
     final options = <EditorOption>[];
     if (Platform.isMacOS) {
       options.add(
-        const EditorOption(
-          label: 'Sistem Varsayılan Metin Editörü',
+        EditorOption(
+          label: l10n(
+            'System Default Text Editor',
+            'Sistem Varsayılan Metin Editörü',
+          ),
           executable: 'open',
           argsPrefix: ['-t'],
         ),
@@ -114,8 +118,11 @@ class RemoteEditService {
       }
     } else if (Platform.isLinux) {
       options.add(
-        const EditorOption(
-          label: 'Sistem Varsayılanı (xdg-open)',
+        EditorOption(
+          label: l10n(
+            'System Default (xdg-open)',
+            'Sistem Varsayılanı (xdg-open)',
+          ),
           executable: 'xdg-open',
         ),
       );
@@ -127,8 +134,8 @@ class RemoteEditService {
       }
     } else if (Platform.isWindows) {
       options.add(
-        const EditorOption(
-          label: 'Sistem Varsayılanı',
+        EditorOption(
+          label: l10n('System Default', 'Sistem Varsayılanı'),
           executable: 'cmd',
           argsPrefix: ['/c', 'start', ''],
         ),
@@ -230,7 +237,12 @@ class RemoteEditService {
     }
 
     await _launchEditor(localPath, fileName, editor: editor);
-    onStatus('$fileName editörde açıldı — kaydettiğinizde otomatik yüklenir');
+    onStatus(
+      l10n(
+        '$fileName opened in editor — auto-uploads when you save',
+        '$fileName editörde açıldı — kaydettiğinizde otomatik yüklenir',
+      ),
+    );
   }
 
   Future<void> _launchEditor(
@@ -245,7 +257,10 @@ class RemoteEditService {
       );
       if (res.exitCode != 0) {
         throw Exception(
-          'Editör başlatılamadı (${editor.label}): ${res.stderr}',
+          l10n(
+            'Failed to launch editor (${editor.label}): ${res.stderr}',
+            'Editör başlatılamadı (${editor.label}): ${res.stderr}',
+          ),
         );
       }
       return;
@@ -255,14 +270,24 @@ class RemoteEditService {
       if (_shouldOpenAsText(fileName)) {
         final res = await Process.run('open', ['-t', localPath]);
         if (res.exitCode != 0) {
-          throw Exception('Varsayılan metin editörü açılamadı: ${res.stderr}');
+          throw Exception(
+            l10n(
+              'Failed to open default text editor: ${res.stderr}',
+              'Varsayılan metin editörü açılamadı: ${res.stderr}',
+            ),
+          );
         }
       } else {
         final res = await Process.run('open', [localPath]);
         if (res.exitCode != 0) {
           final fallback = await Process.run('open', ['-t', localPath]);
           if (fallback.exitCode != 0) {
-            throw Exception('Editör açılamadı: ${fallback.stderr}');
+            throw Exception(
+              l10n(
+                'Failed to open editor: ${fallback.stderr}',
+                'Editör açılamadı: ${fallback.stderr}',
+              ),
+            );
           }
         }
       }
@@ -302,7 +327,13 @@ class RemoteEditService {
       onStatus('✓ ${entry.fileName} sunucuya kaydedildi');
       onUploaded();
     } catch (e) {
-      onStatus('Yükleme hatası (${entry.fileName}): $e', isError: true);
+      onStatus(
+        l10n(
+          'Upload error (${entry.fileName}): $e',
+          'Yükleme hatası (${entry.fileName}): $e',
+        ),
+        isError: true,
+      );
     } finally {
       entry.uploading = false;
     }

@@ -1,4 +1,5 @@
 class AppSettings {
+  final String language;
   final String theme;
   final double windowOpacity;
   final String defaultEditor;
@@ -12,6 +13,7 @@ class AppSettings {
   final bool confirmBeforeDelete;
 
   const AppSettings({
+    this.language = 'en',
     this.theme = 'Midnight Purple',
     this.windowOpacity = 1.0,
     this.defaultEditor = 'System Default',
@@ -26,6 +28,7 @@ class AppSettings {
   });
 
   AppSettings copyWith({
+    String? language,
     String? theme,
     double? windowOpacity,
     String? defaultEditor,
@@ -39,6 +42,7 @@ class AppSettings {
     bool? confirmBeforeDelete,
   }) {
     return AppSettings(
+      language: language ?? this.language,
       theme: theme ?? this.theme,
       windowOpacity: windowOpacity ?? this.windowOpacity,
       defaultEditor: defaultEditor ?? this.defaultEditor,
@@ -54,6 +58,7 @@ class AppSettings {
   }
 
   Map<String, dynamic> toJson() => {
+        'language': language,
         'theme': theme,
         'windowOpacity': windowOpacity,
         'defaultEditor': defaultEditor,
@@ -69,6 +74,7 @@ class AppSettings {
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
+      language: json['language'] as String? ?? 'en',
       theme: json['theme'] as String? ?? 'Midnight Purple',
       windowOpacity:
           ((json['windowOpacity'] as num?)?.toDouble() ?? 1.0).clamp(0.75, 1.0),

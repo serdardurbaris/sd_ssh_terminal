@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/services/local_fs_service.dart';
 
 class PrivateKeyPickerService {
@@ -13,7 +14,7 @@ class PrivateKeyPickerService {
         sshDir.existsSync() ? sshDir.path : home;
 
     final file = await FilePicker.pickFile(
-      dialogTitle: 'Private Key Seç',
+      dialogTitle: l10n('Select Private Key', 'Private Key Seç'),
       type: FileType.any,
       initialDirectory: initialDirectory,
     );

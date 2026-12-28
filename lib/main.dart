@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/models/app_settings.dart';
 import 'package:sd_ssh_terminal/models/onekey_models.dart';
 import 'package:sd_ssh_terminal/models/ssh_models.dart';
@@ -25,6 +26,8 @@ import 'package:xterm/xterm.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppL10n.loadSavedLanguage();
+  AppColors.loadSavedTheme();
   await RustLib.init();
   runApp(const SshTerminalApp());
 }
@@ -34,15 +37,20 @@ class SshTerminalApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'SD SSH Terminal & File Browser',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        fontFamily: Platform.isMacOS ? '.AppleSystemUIFont' : null,
-        scaffoldBackgroundColor: Colors.transparent,
-      ),
-      home: const WorkspaceShell(),
+    return ValueListenableBuilder<String>(
+      valueListenable: AppL10n.notifier,
+      builder: (context, _, _) {
+        return MaterialApp(
+          title: 'SD SSH Terminal & File Browser',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            fontFamily: Platform.isMacOS ? '.AppleSystemUIFont' : null,
+            scaffoldBackgroundColor: Colors.transparent,
+          ),
+          home: const WorkspaceShell(),
+        );
+      },
     );
   }
 }
@@ -191,6 +199,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
         ..clear()
         ..addAll(hosts);
       _appSettings = loadedSettings;
+      AppL10n.setLanguage(loadedSettings.language);
       _vaultLoading = false;
       _vaultInitialized = true;
       _vaultUnlocked = true;
@@ -204,6 +213,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
 
   void _updateSettings(AppSettings updated) {
     AppColors.applyTheme(updated.theme);
+    AppL10n.setLanguage(updated.language);
     setState(() => _appSettings = updated);
     _resetIdleLockTimer();
     unawaited(
@@ -779,9 +789,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
   @override
   Widget build(BuildContext context) {
     if (_vaultLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF141020),
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        backgroundColor: AppColors.bgDeep,
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -934,7 +944,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
         child: Row(
           children: [
             Tooltip(
-              message: _showSidebar ? 'Hide Servers' : 'Show Servers',
+              message: _showSidebar
+                  ? l10n('Hide Servers', 'Sunucuları Gizle')
+                  : l10n('Show Servers', 'Sunucuları Göster'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(7),
                 onTap: () => setState(() => _showSidebar = !_showSidebar),
@@ -1021,7 +1033,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ),
             const SizedBox(width: 8),
             Tooltip(
-              message: 'System Monitor',
+              message: l10n('System Monitor', 'Sistem Monitörü'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(7),
                 onTap: () =>
@@ -1052,7 +1064,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ),
             const SizedBox(width: 6),
             Tooltip(
-              message: 'Ayarlar',
+              message: l10n('Settings', 'Ayarlar'),
               child: InkWell(
                 borderRadius: BorderRadius.circular(7),
                 onTap: _openSettingsDialog,
@@ -1073,7 +1085,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
             ),
             const SizedBox(width: 6),
             PopupMenuButton<String>(
-              tooltip: 'Kasa',
+              tooltip: l10n('Vault', 'Kasa'),
               color: AppColors.bgHeader,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -1089,8 +1101,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                   );
                   if (changed == true && mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Master Password güncellendi.'),
+                      SnackBar(
+                        content: Text(
+                          l10n(
+                            'Master Password updated.',
+                            'Master Password güncellendi.',
+                          ),
+                        ),
                       ),
                     );
                   }
@@ -1105,16 +1122,26 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                 }
               },
               itemBuilder: (_) => [
-                _menuItem('lock', Icons.lock_outline_rounded, 'Kasayı Kilitle'),
+                _menuItem(
+                  'lock',
+                  Icons.lock_outline_rounded,
+                  l10n('Lock Vault', 'Kasayı Kilitle'),
+                ),
                 _menuItem(
                   'change_password',
                   Icons.key_rounded,
-                  'Master Password Değiştir...',
+                  l10n(
+                    'Change Master Password...',
+                    'Master Password Değiştir...',
+                  ),
                 ),
                 _menuItem(
                   'recovery_key',
                   Icons.verified_user_outlined,
-                  'Kurtarma Anahtarı Oluştur...',
+                  l10n(
+                    'Generate Recovery Key...',
+                    'Kurtarma Anahtarı Oluştur...',
+                  ),
                 ),
               ],
               child: Container(
@@ -1222,7 +1249,10 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
                       color: AppColors.bgPanel,
                       child: Center(
                         child: Text(
-                          'Select a server from the left panel to browse remote files',
+                          l10n(
+                            'Select a server from the left panel to browse remote files',
+                            'Uzak dosyaları görmek için sol panelden bir sunucu seçin',
+                          ),
                           style: TextStyle(
                             fontSize: 12.5,
                             color: AppColors.textMuted,
@@ -1624,7 +1654,9 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.redAccent,
-          content: Text('Editörde açılamadı: $e'),
+          content: Text(
+            l10n('Could not open in editor: $e', 'Editörde açılamadı: $e'),
+          ),
         ),
       );
     }
@@ -1678,7 +1710,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
-              'Cancel',
+              l10n('Cancel', 'İptal'),
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
@@ -1688,7 +1720,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(ctrl.text),
-            child: const Text('OK'),
+            child: Text(l10n('OK', 'Tamam')),
           ),
         ],
       ),
@@ -1721,7 +1753,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
-              'Cancel',
+              l10n('Cancel', 'İptal'),
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
@@ -1731,7 +1763,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n('Delete', 'Sil')),
           ),
         ],
       ),
@@ -1762,13 +1794,19 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
           const SizedBox(width: 7),
           Text(
             session != null
-                ? 'Connected: ${session.host.connectionSummary}'
-                : 'No active session',
+                ? l10n(
+                    'Connected: ${session.host.connectionSummary}',
+                    'Bağlı: ${session.host.connectionSummary}',
+                  )
+                : l10n('No active session', 'Aktif oturum yok'),
             style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
           ),
           const Spacer(),
           Text(
-            '${_sessions.length} active session(s)  •  SD SSH Terminal',
+            l10n(
+              '${_sessions.length} active session(s)  •  SD SSH Terminal',
+              '${_sessions.length} aktif oturum  •  SD SSH Terminal',
+            ),
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/models/ssh_models.dart';
 import 'package:sd_ssh_terminal/services/private_key_picker_service.dart';
 import 'package:sd_ssh_terminal/theme/app_theme.dart';
@@ -198,7 +199,7 @@ class SessionPrivateKeyField extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Tooltip(
-          message: 'Dosyadan seç',
+          message: l10n('Select from file', 'Dosyadan seç'),
           child: InkWell(
             onTap: () => _browse(context),
             borderRadius: BorderRadius.circular(6),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/models/onekey_models.dart';
 import 'package:sd_ssh_terminal/models/ssh_models.dart';
 import 'package:sd_ssh_terminal/services/onekey_store.dart';
@@ -177,11 +178,16 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
     if (profile == null) return;
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      _showSnack('OneKey adı boş olamaz.');
+      _showSnack(l10n('OneKey name cannot be empty.', 'OneKey adı boş olamaz.'));
       return;
     }
     if (widget.store.containsName(name, exceptId: profile.id)) {
-      _showSnack('Bu isimde başka bir OneKey zaten var.');
+      _showSnack(
+        l10n(
+          'Another OneKey with this name already exists.',
+          'Bu isimde başka bir OneKey zaten var.',
+        ),
+      );
       return;
     }
     widget.store.upsert(
@@ -226,7 +232,9 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
 
   void _applyBatchOneKey() {
     if (_selectedHostIds.isEmpty) {
-      _showSnack('Önce en az bir oturum seçin.');
+      _showSnack(
+        l10n('Select at least one session first.', 'Önce en az bir oturum seçin.'),
+      );
       return;
     }
     final updates = _collectHostUpdates();
@@ -410,7 +418,10 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
           child: _selectedProfile == null
               ? Center(
                   child: Text(
-                    'Bir OneKey seçin veya yeni oluşturun.',
+                    l10n(
+                      'Select or create a OneKey.',
+                      'Bir OneKey seçin veya yeni oluşturun.',
+                    ),
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 )
@@ -429,10 +440,13 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SessionSectionHeader(
+        SessionSectionHeader(
           title: 'SSH OneKey',
           subtitle:
-              'Sunucu oturumlarında paylaşılan kullanıcı adı, parola ve anahtar ayarları.',
+              l10n(
+                'Shared username, password, and key settings for server sessions.',
+                'Sunucu oturumlarında paylaşılan kullanıcı adı, parola ve anahtar ayarları.',
+              ),
         ),
         SessionFormRow(
           label: 'Name:',
@@ -525,10 +539,13 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SessionSectionHeader(
+        SessionSectionHeader(
           title: 'Expect OneKey',
           subtitle:
-              'Telnet ve etkileşimli konsollarda beklenen metinlere otomatik yanıt.',
+              l10n(
+                'Auto-respond to expected prompts in Telnet and interactive consoles.',
+                'Telnet ve etkileşimli konsollarda beklenen metinlere otomatik yanıt.',
+              ),
         ),
         SessionFormRow(
           label: 'Name:',
@@ -570,7 +587,7 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
         const SizedBox(height: 8),
         if (_expectRules.isEmpty)
           Text(
-            'Henüz kural yok.',
+            l10n('No rules yet.', 'Henüz kural yok.'),
             style: TextStyle(fontSize: 11, color: AppColors.textMuted),
           )
         else
@@ -612,7 +629,10 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
           child: SessionSectionHeader(
             title: 'Session Manager',
             subtitle:
-                'Birden çok oturuma aynı OneKey atayın. Filtre kelimeleri boşlukla ayrılır.',
+                l10n(
+                  'Assign the same OneKey to multiple sessions. Filter keywords are space-separated.',
+                  'Birden çok oturuma aynı OneKey atayın. Filtre kelimeleri boşlukla ayrılır.',
+                ),
           ),
         ),
         Padding(
@@ -631,7 +651,7 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
           child: hosts.isEmpty
               ? Center(
                   child: Text(
-                    'Eşleşen oturum yok',
+                    l10n('No matching sessions', 'Eşleşen oturum yok'),
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 )
@@ -709,10 +729,13 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SessionSectionHeader(
+          SessionSectionHeader(
             title: 'OneKey Autofill',
             subtitle:
-                'Terminal kullanıcı adı/parola istediğinde SSH OneKey listesinden tamamlama.',
+                l10n(
+                  'Auto-complete from SSH OneKey list when terminal prompts for username/password.',
+                  'Terminal kullanıcı adı/parola istediğinde SSH OneKey listesinden tamamlama.',
+                ),
           ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
@@ -721,7 +744,10 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
               style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
             ),
             subtitle: Text(
-              'SSH OneKey kayıtlarındaki kullanıcı adları öneri listesine eklenir.',
+              l10n(
+                'Usernames from SSH OneKey records are added to the suggestion list.',
+                'SSH OneKey kayıtlarındaki kullanıcı adları öneri listesine eklenir.',
+              ),
               style: TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
             value: widget.store.enableAutofillCompletion,
@@ -736,7 +762,10 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
           ),
           const SizedBox(height: 12),
           Text(
-            'Kaynak girişler (${entries.length})',
+            l10n(
+              'Source entries (${entries.length})',
+              'Kaynak girişler (${entries.length})',
+            ),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -747,7 +776,10 @@ class _OneKeyManagerDialogState extends State<OneKeyManagerDialog>
           Expanded(
             child: entries.isEmpty
                 ? Text(
-                    'SSH OneKey tanımlayınca burada listelenir.',
+                    l10n(
+                      'Listed here once you define an SSH OneKey.',
+                      'SSH OneKey tanımlayınca burada listelenir.',
+                    ),
                     style: TextStyle(fontSize: 11, color: AppColors.textMuted),
                   )
                 : ListView.separated(

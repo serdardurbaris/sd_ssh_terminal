@@ -1,3 +1,5 @@
+import 'dart:io' show Directory, File, Platform;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:xterm/xterm.dart';
 
@@ -236,8 +238,58 @@ class AppColors {
 
   static List<String> get themeNames => palettes.keys.toList();
 
-  static void applyTheme(String name) {
+  static File? _themeFile() {
+    try {
+      String? baseDir;
+      if (Platform.isMacOS) {
+        final home = Platform.environment['HOME'];
+        if (home != null && home.isNotEmpty) {
+          baseDir = '$home/Library/Application Support/sd_ssh_terminal';
+        }
+      } else if (Platform.isWindows) {
+        final appData = Platform.environment['APPDATA'];
+        if (appData != null && appData.isNotEmpty) {
+          baseDir = '$appData\\sd_ssh_terminal';
+        }
+      } else {
+        final xdg = Platform.environment['XDG_DATA_HOME'];
+        final home = Platform.environment['HOME'];
+        if (xdg != null && xdg.isNotEmpty) {
+          baseDir = '$xdg/sd_ssh_terminal';
+        } else if (home != null && home.isNotEmpty) {
+          baseDir = '$home/.local/share/sd_ssh_terminal';
+        }
+      }
+      if (baseDir == null) return null;
+      return File('$baseDir${Platform.pathSeparator}theme');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static void loadSavedTheme() {
+    try {
+      final file = _themeFile();
+      if (file != null && file.existsSync()) {
+        final saved = file.readAsStringSync().trim();
+        if (palettes.containsKey(saved)) {
+          applyTheme(saved, persist: false);
+        }
+      }
+    } catch (_) {}
+  }
+
+  static void applyTheme(String name, {bool persist = true}) {
     _current = palettes[name] ?? palettes['Midnight Purple']!;
+    if (persist && palettes.containsKey(name)) {
+      try {
+        final file = _themeFile();
+        if (file != null) {
+          Directory(file.parent.path).createSync(recursive: true);
+          file.writeAsStringSync(name);
+        }
+      } catch (_) {}
+    }
   }
 
   static Color get bgDeep => _current.bgDeep;

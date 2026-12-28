@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/models/app_settings.dart';
 import 'package:sd_ssh_terminal/services/remote_edit_service.dart';
 import 'package:sd_ssh_terminal/theme/app_theme.dart';
@@ -48,6 +49,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   void _update(AppSettings next) {
     AppColors.applyTheme(next.theme);
+    AppL10n.setLanguage(next.language);
     setState(() => _settings = next);
     widget.onChanged(next);
   }
@@ -107,29 +109,29 @@ class _SettingsDialogState extends State<SettingsDialog> {
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: ListView(
         children: [
-          _treeItem('Application'),
-          _treeItem('Appearance'),
-          _treeItem('Security'),
+          _treeItem('Application', l10n('Application', 'Uygulama')),
+          _treeItem('Appearance', l10n('Appearance', 'Görünüm')),
+          _treeItem('Security', l10n('Security', 'Güvenlik')),
           _treeGroup(
-            label: 'Terminal',
+            label: l10n('Terminal', 'Terminal'),
             expanded: _terminalExpanded,
             onToggle: () =>
                 setState(() => _terminalExpanded = !_terminalExpanded),
           ),
           if (_terminalExpanded) ...[
-            _treeItem('Font', indent: true),
-            _treeItem('Caret', indent: true),
+            _treeItem('Font', l10n('Font', 'Yazı Tipi'), indent: true),
+            _treeItem('Caret', l10n('Caret', 'İmleç'), indent: true),
           ],
-          _treeItem('Filer'),
+          _treeItem('Filer', l10n('Filer', 'Dosya Yöneticisi')),
         ],
       ),
     );
   }
 
-  Widget _treeItem(String label, {bool indent = false}) {
-    final selected = _selectedNode == label;
+  Widget _treeItem(String key, String label, {bool indent = false}) {
+    final selected = _selectedNode == key;
     return InkWell(
-      onTap: () => setState(() => _selectedNode = label),
+      onTap: () => setState(() => _selectedNode = key),
       child: Container(
         height: 30,
         padding: EdgeInsets.only(left: indent ? 34 : 18, right: 12),
@@ -194,10 +196,21 @@ class _SettingsDialogState extends State<SettingsDialog> {
             ? _settings.defaultEditor
             : 'System Default';
         return _sectionBox(
-          title: 'Application',
+          title: l10n('Application', 'Uygulama'),
           children: [
             _row(
-              label: 'Default Editor:',
+              label: l10n('Language / Dil:', 'Dil / Language:'),
+              child: _dropdown(
+                value: _settings.language == 'tr' ? 'Türkçe' : 'English',
+                items: const ['English', 'Türkçe'],
+                onChanged: (v) => _update(
+                  _settings.copyWith(language: v == 'Türkçe' ? 'tr' : 'en'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _row(
+              label: l10n('Default Editor:', 'Varsayılan Editör:'),
               child: _dropdown(
                 value: editorValue,
                 items: editorOptions,
@@ -206,7 +219,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
             ),
             const SizedBox(height: 12),
             _row(
-              label: '* Local Shell:',
+              label: l10n('* Local Shell:', '* Yerel Kabuk:'),
               child: SizedBox(
                 height: 30,
                 child: TextField(
@@ -243,10 +256,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
       case 'Appearance':
         final themes = AppColors.themeNames;
         return _sectionBox(
-          title: 'Appearance',
+          title: l10n('Appearance', 'Görünüm'),
           children: [
             _row(
-              label: 'Theme:',
+              label: l10n('Theme:', 'Tema:'),
               child: _dropdown(
                 value: themes.contains(_settings.theme)
                     ? _settings.theme
@@ -608,7 +621,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
       child: Row(
         children: [
           Text(
-            '* Requires a restart / new session to take effect',
+            l10n(
+              '* Requires a restart / new session to take effect',
+              '* Değişikliklerin geçerli olması için yeni oturum / yeniden başlatma gerekir',
+            ),
             style: TextStyle(
               fontSize: 11.5,
               color: AppColors.statusAmber,
@@ -624,7 +640,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ),
             ),
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
+            child: Text(l10n('Close', 'Kapat')),
           ),
         ],
       ),

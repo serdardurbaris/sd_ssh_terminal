@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/src/rust/api/terminal.dart';
 import 'package:sd_ssh_terminal/theme/app_theme.dart';
 
@@ -351,7 +352,10 @@ class _RemotePropertiesDialogState extends State<RemotePropertiesDialog> {
                     onChanged: (v) => setState(() => _recursive = v ?? false),
                   ),
                   Text(
-                    'Alt klasör ve dosyalara da uygula',
+                    l10n(
+                      'Apply to subfolders and files',
+                      'Alt klasör ve dosyalara da uygula',
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,

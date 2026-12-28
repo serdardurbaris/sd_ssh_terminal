@@ -16,6 +16,19 @@
 
 ---
 
+## Screenshots
+
+### SSH Session, Dual-Pane SFTP & Live System Monitor
+![SSH Session & System Monitor](docs/screenshots/ssh_session_monitor.png)
+
+### Workspace & Local Terminal
+![Workspace & Local Terminal](docs/screenshots/workspace.png)
+
+### Encrypted Vault Lock Screen
+![Vault Lock Screen](docs/screenshots/vault_lock.png)
+
+---
+
 ## Download
 
 Pre-built binaries for **macOS**, **Linux**, and **Windows** are available on the [GitHub Releases](https://github.com/serdardurbaris/sd_ssh_terminal/releases/latest) page:
@@ -58,9 +71,12 @@ Pre-built binaries for **macOS**, **Linux**, and **Windows** are available on th
 - **Recovery Key (DEK/KEK)**: Generates a `SDSSH-XXXX-...` recovery key so you can recover your vault and set a new Master Password without losing saved servers or OneKey profiles.
 - **Auto-Lock & Password Change**: Configurable inactivity auto-lock timer and atomic in-app Master Password rotation.
 
-### OneKey Profiles & Themes
+- **Live System Monitor (`htop`-style)**: Real-time right-side panel for active SSH sessions showing aggregate & per-core CPU graphs, RAM/Swap gauges, Network RX/TX charts, Disk usage, Load/Uptime, and Top Processes.
+
+### OneKey Profiles, Themes & Localization
 - **OneKey Manager**: Save reusable SSH credentials and Expect auto-response rules, and attach them to any server profile.
 - **6 Built-In Themes**: `Midnight Purple`, `Obsidian Black`, `Nord Dark`, `Dracula`, `Solarized Dark`, and `Clean Light`, plus adjustable window opacity and hidden-file visibility.
+- **Multi-Language UI**: Switch seamlessly between **English** and **Türkçe** in Settings.
 
 ---
 

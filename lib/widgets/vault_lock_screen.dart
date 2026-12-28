@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sd_ssh_terminal/l10n/app_l10n.dart';
 import 'package:sd_ssh_terminal/src/rust/api/vault.dart';
 import 'package:sd_ssh_terminal/theme/app_theme.dart';
 
@@ -48,17 +49,26 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
       final rk = _recoveryCtrl.text.trim();
       final newPass = _passwordCtrl.text;
       if (rk.isEmpty) {
-        setState(() => _error = 'Kurtarma anahtarını girin.');
+        setState(() => _error = l10n(
+          'Enter the recovery key.',
+          'Kurtarma anahtarını girin.',
+        ));
         return;
       }
       if (newPass.length < 6) {
         setState(
-          () => _error = 'Yeni Master Password en az 6 karakter olmalıdır.',
+          () => _error = l10n(
+            'New Master Password must be at least 6 characters.',
+            'Yeni Master Password en az 6 karakter olmalıdır.',
+          ),
         );
         return;
       }
       if (newPass != _confirmCtrl.text) {
-        setState(() => _error = 'Yeni parolalar eşleşmiyor.');
+        setState(() => _error = l10n(
+          'New passwords do not match.',
+          'Yeni parolalar eşleşmiyor.',
+        ));
         return;
       }
       setState(() {
@@ -76,7 +86,10 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
         } else {
           setState(() {
             _busy = false;
-            _error = 'Geçersiz kurtarma anahtarı.';
+            _error = l10n(
+              'Invalid recovery key.',
+              'Geçersiz kurtarma anahtarı.',
+            );
           });
         }
       } catch (e) {
@@ -91,11 +104,17 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
 
     final pass = _passwordCtrl.text;
     if (pass.length < 6) {
-      setState(() => _error = 'Master Password en az 6 karakter olmalıdır.');
+      setState(() => _error = l10n(
+        'Master Password must be at least 6 characters.',
+        'Master Password en az 6 karakter olmalıdır.',
+      ));
       return;
     }
     if (!widget.isInitialized && pass != _confirmCtrl.text) {
-      setState(() => _error = 'Parolalar eşleşmiyor.');
+      setState(() => _error = l10n(
+        'Passwords do not match.',
+        'Parolalar eşleşmiyor.',
+      ));
       return;
     }
 
@@ -113,7 +132,10 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
         } else {
           setState(() {
             _busy = false;
-            _error = 'Hatalı Master Password.';
+            _error = l10n(
+              'Incorrect Master Password.',
+              'Hatalı Master Password.',
+            );
           });
         }
       } else {
@@ -153,14 +175,17 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
           style: TextStyle(fontSize: 14, color: AppColors.textPrimary),
         ),
         content: Text(
-          'Bu işlem mevcut şifreli kasayı (tüm kayıtlı sunucular ve OneKey profilleri) kalıcı olarak silecektir. Devam etmek istiyor musunuz?',
+          l10n(
+            'This will permanently delete the current encrypted vault (all saved servers and OneKey profiles). Do you want to continue?',
+            'Bu işlem mevcut şifreli kasayı (tüm kayıtlı sunucular ve OneKey profilleri) kalıcı olarak silecektir. Devam etmek istiyor musunuz?',
+          ),
           style: TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
-              'İptal',
+              l10n('Cancel', 'İptal'),
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ),
@@ -170,7 +195,7 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Sıfırla'),
+            child: Text(l10n('Reset', 'Sıfırla')),
           ),
         ],
       ),
@@ -192,14 +217,10 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppColors.borderMedium, width: 1),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF1D1533),
-                Color(0xFF151024),
-                Color(0xFF141020),
-              ],
+              colors: AppColors.windowGradient,
             ),
           ),
           child: Column(
@@ -259,8 +280,11 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                                 children: [
                                   Text(
                                     isSetup
-                                        ? 'Kasa Oluştur (Master Password)'
-                                        : 'Kasayı Aç',
+                                        ? l10n(
+                                            'Create Vault (Master Password)',
+                                            'Kasa Oluştur (Master Password)',
+                                          )
+                                        : l10n('Unlock Vault', 'Kasayı Aç'),
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
@@ -270,8 +294,14 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                                   const SizedBox(height: 2),
                                   Text(
                                     isSetup
-                                        ? 'Sunucu ve OneKey bilgileriniz Argon2id + AES-256-GCM ile şifrelenir.'
-                                        : 'Kayıtlı sunucu ve anahtarlarınıza erişmek için Master Password girin.',
+                                        ? l10n(
+                                            'Your server and OneKey credentials are encrypted with Argon2id + AES-256-GCM.',
+                                            'Sunucu ve OneKey bilgileriniz Argon2id + AES-256-GCM ile şifrelenir.',
+                                          )
+                                        : l10n(
+                                            'Enter your Master Password to access saved servers and keys.',
+                                            'Kayıtlı sunucu ve anahtarlarınıza erişmek için Master Password girin.',
+                                          ),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: AppColors.textSecondary,
@@ -326,7 +356,7 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                         _buildField(
                           controller: _passwordCtrl,
                           hint: _recoveryMode
-                              ? 'Yeni Master Password'
+                              ? l10n('New Master Password', 'Yeni Master Password')
                               : 'Master Password',
                           autofocus: !_recoveryMode,
                           onSubmitted: (_) => _submit(),
@@ -336,8 +366,14 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                           _buildField(
                             controller: _confirmCtrl,
                             hint: _recoveryMode
-                                ? 'Yeni Master Password (Tekrar)'
-                                : 'Master Password (Tekrar)',
+                                ? l10n(
+                                    'Confirm New Master Password',
+                                    'Yeni Master Password (Tekrar)',
+                                  )
+                                : l10n(
+                                    'Confirm Master Password',
+                                    'Master Password (Tekrar)',
+                                  ),
                             autofocus: false,
                             onSubmitted: (_) => _submit(),
                           ),
@@ -375,10 +411,13 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                                   )
                                 : Text(
                                     _recoveryMode
-                                        ? 'Kurtar ve Yeni Şifre Belirle'
+                                        ? l10n(
+                                            'Recover & Set New Password',
+                                            'Kurtar ve Yeni Şifre Belirle',
+                                          )
                                         : isSetup
-                                            ? 'Kasayı Oluştur'
-                                            : 'Kilidi Aç',
+                                            ? l10n('Create Vault', 'Kasayı Oluştur')
+                                            : l10n('Unlock', 'Kilidi Aç'),
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
@@ -401,8 +440,14 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                                           }),
                                   child: Text(
                                     _recoveryMode
-                                        ? 'Master Password ile Aç'
-                                        : 'Kurtarma Anahtarı ile Aç',
+                                        ? l10n(
+                                            'Unlock with Master Password',
+                                            'Master Password ile Aç',
+                                          )
+                                        : l10n(
+                                            'Unlock with Recovery Key',
+                                            'Kurtarma Anahtarı ile Aç',
+                                          ),
                                     style: TextStyle(
                                       fontSize: 11.5,
                                       color: AppColors.accentPink,
@@ -414,7 +459,7 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                               TextButton(
                                 onPressed: _busy ? null : _confirmReset,
                                 child: Text(
-                                  'Kasayı Sıfırla',
+                                  l10n('Reset Vault', 'Kasayı Sıfırla'),
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     color: AppColors.textMuted,
@@ -424,15 +469,6 @@ class _VaultLockScreenState extends State<VaultLockScreen> {
                             ],
                           ),
                         ],
-                        const SizedBox(height: 12),
-                        Text(
-                          widget.dbPath,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: AppColors.textMuted,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
                       ],
                     ),
                   ),
@@ -521,11 +557,19 @@ class _ChangeMasterPasswordDialogState
     final oldPass = _oldCtrl.text;
     final newPass = _newCtrl.text;
     if (oldPass.isEmpty) {
-      setState(() => _error = 'Mevcut Master Password girin.');
+      setState(
+        () => _error = l10n(
+          'Enter current Master Password.',
+          'Mevcut Master Password girin.',
+        ),
+      );
       return;
     }
     if (newPass.length < 6) {
-      setState(() => _error = 'Yeni Master Password en az 6 karakter olmalıdır.');
+      setState(() => _error = l10n(
+        'New Master Password must be at least 6 characters.',
+        'Yeni Master Password en az 6 karakter olmalıdır.',
+      ));
       return;
     }
     if (newPass != _confirmCtrl.text) {
@@ -549,7 +593,10 @@ class _ChangeMasterPasswordDialogState
       } else {
         setState(() {
           _busy = false;
-          _error = 'Mevcut Master Password hatalı.';
+          _error = l10n(
+            'Current Master Password is incorrect.',
+            'Mevcut Master Password hatalı.',
+          );
         });
       }
     } catch (e) {
@@ -585,7 +632,7 @@ class _ChangeMasterPasswordDialogState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Master Password Değiştir',
+              l10n('Change Master Password', 'Master Password Değiştir'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -594,15 +641,31 @@ class _ChangeMasterPasswordDialogState
             ),
             const SizedBox(height: 4),
             Text(
-              'Tüm kayıtlı sunucu ve OneKey verileri yeni anahtarla yeniden şifrelenir.',
+              l10n(
+                'All saved server and OneKey data will be re-encrypted with the new key.',
+                'Tüm kayıtlı sunucu ve OneKey verileri yeni anahtarla yeniden şifrelenir.',
+              ),
               style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
-            _field(_oldCtrl, 'Mevcut Master Password', autofocus: true),
+            _field(
+              _oldCtrl,
+              l10n('Current Master Password', 'Mevcut Master Password'),
+              autofocus: true,
+            ),
             const SizedBox(height: 10),
-            _field(_newCtrl, 'Yeni Master Password'),
+            _field(
+              _newCtrl,
+              l10n('New Master Password', 'Yeni Master Password'),
+            ),
             const SizedBox(height: 10),
-            _field(_confirmCtrl, 'Yeni Master Password (Tekrar)'),
+            _field(
+              _confirmCtrl,
+              l10n(
+                'Confirm New Master Password',
+                'Yeni Master Password (Tekrar)',
+              ),
+            ),
             if (_error != null) ...[
               const SizedBox(height: 10),
               Text(
@@ -617,7 +680,7 @@ class _ChangeMasterPasswordDialogState
                 TextButton(
                   onPressed: _busy ? null : () => Navigator.of(context).pop(),
                   child: Text(
-                    'İptal',
+                    l10n('Cancel', 'İptal'),
                     style: TextStyle(color: AppColors.textSecondary),
                   ),
                 ),
@@ -640,7 +703,7 @@ class _ChangeMasterPasswordDialogState
                             color: Colors.white,
                           ),
                         )
-                      : const Text('Güncelle'),
+                      : Text(l10n('Update', 'Güncelle')),
                 ),
               ],
             ),
@@ -745,7 +808,10 @@ class _RecoveryKeyDialogState extends State<RecoveryKeyDialog> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Kurtarma Anahtarı (Recovery Key)',
+                  l10n(
+                    'Recovery Key',
+                    'Kurtarma Anahtarı (Recovery Key)',
+                  ),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -756,7 +822,10 @@ class _RecoveryKeyDialogState extends State<RecoveryKeyDialog> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Master Password\'ünüzü unutursanız bu anahtar ile tüm sunucu ve OneKey verilerinizi kurtarabilirsiniz. Güvenli bir yere kaydedin.',
+              l10n(
+                'If you forget your Master Password, you can recover all your server and OneKey data with this key. Store it in a safe place.',
+                'Master Password\'ünüzü unutursanız bu anahtar ile tüm sunucu ve OneKey verilerinizi kurtarabilirsiniz. Güvenli bir yere kaydedin.',
+              ),
               style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 14),
@@ -797,7 +866,9 @@ class _RecoveryKeyDialogState extends State<RecoveryKeyDialog> {
                         : AppColors.textSecondary,
                   ),
                   label: Text(
-                    _copied ? 'Kopyalandı' : 'Kopyala',
+                    _copied
+                        ? l10n('Copied', 'Kopyalandı')
+                        : l10n('Copy', 'Kopyala'),
                     style: TextStyle(
                       color: _copied
                           ? AppColors.statusGreen
@@ -816,7 +887,9 @@ class _RecoveryKeyDialogState extends State<RecoveryKeyDialog> {
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(
-                    widget.isInitialSetup ? 'Kaydettim, Devam Et' : 'Kapat',
+                    widget.isInitialSetup
+                        ? l10n('I Saved It, Continue', 'Kaydettim, Devam Et')
+                        : l10n('Close', 'Kapat'),
                   ),
                 ),
               ],
